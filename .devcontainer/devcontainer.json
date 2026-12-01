@@ -1,0 +1,11 @@
+{
+  "name": "Loja Web com Banco de Dados",
+  "image": "maven:3.9.11-eclipse-temurin-21",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Loja Web",
+      "onAutoForward": "notify"
+    }
+  }
+}

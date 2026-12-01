@@ -1,0 +1,6 @@
+target/
+.runtime/
+.dados/
+apache-tomcat-*/
+*.tar.gz
+*.war
