@@ -28,7 +28,7 @@
             </div>
             <h3 class="checkout-itens">Itens do pedido</h3>
             <c:forEach var="item" items="${itensCarrinho}">
-                <article class="item-carrinho">
+                <article class="item-carrinho checkout-item">
                     <div class="item-info">
                         <h3><c:out value="${item.produto.nome}"/></h3>
                         <span>Preço unitário: <fmt:formatNumber value="${item.produto.preco}" type="currency"/></span>

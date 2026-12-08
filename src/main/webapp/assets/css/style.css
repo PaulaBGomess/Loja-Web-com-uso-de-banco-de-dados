@@ -381,3 +381,11 @@ footer {
 
 .checkout-itens { margin: 1rem 0 0.5rem; }
 .resumo form + .btn { margin-top: 0.75rem; }
+.checkout-item { grid-template-columns: minmax(0, 1fr) auto auto; }
+
+@media (max-width: 520px) {
+    .checkout-item { grid-template-columns: 1fr 1fr; }
+    .checkout-item .item-info { grid-column: 1 / -1; }
+    .checkout-item .quantidade,
+    .checkout-item .subtotal { grid-column: auto; }
+}

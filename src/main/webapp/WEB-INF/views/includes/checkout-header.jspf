@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <header class="topo">
     <div class="container topo-conteudo">
         <div><h1>Loja Web</h1><span>Programação para Web I</span></div>
