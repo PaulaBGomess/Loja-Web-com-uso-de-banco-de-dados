@@ -11,19 +11,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Locale;
 
-public class UsuarioRepository {
+public class UsuarioDAO {
     public Usuario autenticar(String email, String senha) throws SQLException {
         if (email == null || senha == null || senha.length() > 256) {
             return null;
         }
-        try (Connection conexao = Banco.conectar();
+        try (Connection conexao = ConnectionFactory.conectar();
              PreparedStatement consulta = conexao.prepareStatement(
-                     "SELECT nome, email, senha_salt, senha_hash FROM usuarios WHERE email = ?")) {
+                     "SELECT id, nome, email, senha_salt, senha FROM usuario WHERE email = ? AND ativo")) {
             consulta.setString(1, email.trim().toLowerCase(Locale.ROOT));
             try (ResultSet resultado = consulta.executeQuery()) {
                 if (resultado.next() && senhaValida(senha, resultado.getString("senha_salt"),
-                        resultado.getString("senha_hash"))) {
-                    return new Usuario(resultado.getString("nome"), resultado.getString("email"));
+                        resultado.getString("senha"))) {
+                    return new Usuario(resultado.getInt("id"), resultado.getString("nome"), resultado.getString("email"));
                 }
                 return null;
             }

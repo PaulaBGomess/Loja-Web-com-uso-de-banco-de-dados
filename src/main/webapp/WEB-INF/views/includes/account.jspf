@@ -1,11 +1,13 @@
 
 <%@ page pageEncoding="UTF-8" %>
+<c:set var="sessaoAtual" value="${pageContext.request.getSession(false)}"/>
+<c:set var="cliente" value="${sessaoAtual == null ? null : sessaoAtual.getAttribute('usuarioLogado')}"/>
 
 <div class="conta-usuario">
     <c:choose>
-        <c:when test="${not empty sessionScope.usuarioLogado}">
+        <c:when test="${not empty cliente}">
             <span class="saudacao">
-                Olá, <c:out value="${sessionScope.usuarioLogado.nome}"/>!
+                Olá, <c:out value="${cliente.nome}"/>!
             </span>
 
             <form action="${pageContext.request.contextPath}/logout" method="post">

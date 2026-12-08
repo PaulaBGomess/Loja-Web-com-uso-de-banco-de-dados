@@ -1,8 +1,10 @@
 package br.edu.ifto.web.model;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 
-public class Produto {
+public class Produto implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final int id;
     private final String nome;
     private final String descricao;

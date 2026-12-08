@@ -1,60 +1,53 @@
-# Loja Web com uso de banco de dados
+# Loja Web com PostgreSQL
 
-Atividade de Programação para Web I. A aplicação original foi adaptada para persistir produtos, usuários e itens do carrinho em um banco relacional H2 em arquivo. O projeto mantém Servlets 4.0, JSP, JSTL, HttpSession e empacotamento Maven em WAR.
+**Aluna:** Paula Beatriz
 
-## Executar no Windows com PowerShell
+**Disciplina:** Programação para Web I
 
-Pré-requisitos: JDK 11 ou superior, Maven no PATH e Apache Tomcat **9** extraído. Abra o PowerShell na pasta que contém o `pom.xml`.
-
-```powershell
-mvn clean package
-```
-
-Com a compilação concluída, ajuste o caminho do Tomcat no comando abaixo. Execute com o servidor parado e mantenha o terminal aberto enquanto usa a loja.
-
-```powershell
-$tomcat = 'C:\caminho\apache-tomcat-9.0.113'
-Copy-Item .\target\loja-web-banco.war (Join-Path $tomcat 'webapps\loja-web-banco.war') -Force
-& (Join-Path $tomcat 'bin\catalina.bat') run
-```
-
-Abra [http://localhost:8080/loja-web-banco/](http://localhost:8080/loja-web-banco/).
+Loja didática de equipamentos de informática em Java, Servlet 4.0, JSP/JSTL e Tomcat 9. O PostgreSQL armazena usuários, produtos e pedidos. A sessão HTTP mantém a autenticação e o carrinho. O checkout registra o pedido e seus itens em uma transação JDBC.
 
 ## Executar no GitHub Codespaces
 
-1. Envie o conteúdo da pasta `Loja-Web-Banco` para a raiz do repositório público que vai entregar. Inclua a pasta oculta `.devcontainer`.
-2. No GitHub, abra **Code → Codespaces → Create codespace on main**.
-3. No terminal do Codespace, rode `bash iniciar-codespaces.sh`. O script compila o WAR e inicia o Tomcat 9 na porta 8080.
-4. Na aba **Ports**, clique com o botão direito na porta 8080 e escolha **Port Visibility → Public**. Copie a URL encaminhada, acrescente `/loja-web-banco/` e abra em uma janela anônima para verificar o acesso.
-5. Entregue o ZIP, o link do repositório e o link da aplicação. Deixe o Codespace ativo para a avaliação.
+1. Abra a branch `postgresql-codespaces` no GitHub. Em **Code → Codespaces**, crie um Codespace para essa branch.
+2. Aguarde a criação do ambiente. O Docker Compose inicia o PostgreSQL e executa `src/main/resources/banco.sql` no primeiro uso do volume.
+3. No terminal, execute `bash iniciar-codespaces.sh`. O script empacota o WAR com Maven e inicia o Tomcat na porta **8080**.
+4. Em **Ports**, selecione a porta **8080** e escolha **Port Visibility → Public**. Copie a URL encaminhada e acrescente **`/loja-web-banco/`** ao final. O PostgreSQL fica na rede interna dos contêineres.
+5. Abra essa URL em uma janela anônima e confirme que a loja carrega. Mantenha o Codespace e o Tomcat em execução durante a avaliação.
 
-[Documentação do GitHub sobre encaminhamento de portas](https://docs.github.com/pt/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace)
+[Encaminhamento de portas no GitHub Codespaces](https://docs.github.com/pt/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace)
 
-## Banco e contas de demonstração
+Para executar localmente, inicialize um banco PostgreSQL com o script SQL, configure `LOJA_JDBC_URL`, `LOJA_DB_USUARIO` e `LOJA_DB_SENHA`, e rode o mesmo script em um ambiente com Bash, JDK 11+ e Maven. A URL local é `http://localhost:8080/loja-web-banco/`.
 
-Na primeira execução, o script `src/main/resources/banco.sql` cria as tabelas `produtos`, `usuarios` e `carrinho_itens` e insere os registros iniciais. A inicialização pode ser repetida sem substituir os registros existentes. As senhas de teste são armazenadas como hashes PBKDF2 com salt individual.
+## Credenciais de demonstração
 
-| Conta | Senha de teste |
+| E-mail | Senha |
 | --- | --- |
 | `ana@loja.com` | `123456` |
 | `carlos@loja.com` | `123456` |
 
-O banco fica em `~/.loja-web-banco/loja.mv.db` por padrão. No Codespaces, o script usa `.dados/loja.mv.db` no projeto. A localização pode ser configurada com a propriedade Java `-Dloja.dados=/caminho/para/pasta`. O H2 roda dentro da aplicação e dispensa a instalação de um servidor de banco separado.
+O banco guarda as senhas como hashes PBKDF2 com salt individual. As contas acima são destinadas à demonstração acadêmica.
 
-A sessão identifica a conta logada ou o carrinho de visitante. Os itens ficam no banco. O carrinho de visitante dura até o fim da sessão e é descartado ao fazer login. O carrinho da conta reaparece após sair e entrar novamente, inclusive após reiniciar o servidor usando o mesmo arquivo de banco.
+## Endpoints
 
-## Rotas
+Rotas relativas ao contexto `/loja-web-banco`.
 
-| Método | Rota | Resultado |
+| Método | Rota | Acesso e ação |
 | --- | --- | --- |
-| GET | `/` | Página inicial e saudação quando há login |
-| GET | `/produtos` | Catálogo consultado no banco |
-| GET | `/carrinho` | Itens, quantidades, subtotais e total |
-| POST | `/carrinho/itens` | Adiciona ou incrementa o produto enviado no campo `id` |
-| DELETE | `/carrinho/itens?id=2` | Remove o produto do carrinho atual |
-| DELETE | `/carrinho` | Limpa o carrinho atual |
-| GET | `/login` | Formulário de login |
-| POST | `/login` | Confere usuário e senha e abre a sessão |
-| POST | `/logout` | Encerra a sessão e volta à página inicial |
+| GET | `/` | Público. Exibe a saudação após login e as informações da aplicação no rodapé |
+| GET, POST | `/login` | Público. Exibe o formulário e autentica pelo PostgreSQL |
+| GET | `/assets/*` | Público. Entrega arquivos estáticos |
+| GET | `/produtos` | Autenticado. Lista produtos ativos do PostgreSQL |
+| GET, DELETE | `/carrinho` | Autenticado. Exibe ou limpa os itens da sessão |
+| POST | `/carrinho/itens` | Autenticado. Adiciona uma unidade do produto recebido no campo `id` |
+| DELETE | `/carrinho/itens?id=2` | Autenticado. Remove o produto da sessão |
+| GET | `/checkout` | Autenticado. Exibe cliente, itens, subtotais e total |
+| POST, GET | `/pedidos` | Autenticado. Grava a compra e exibe a confirmação |
+| POST | `/logout` | Encerra a sessão e volta ao início |
 
-Consulte [TESTES_ATIVIDADE.md](TESTES_ATIVIDADE.md) para o roteiro de verificação.
+## Testar o fechamento do pedido
+
+1. Entre com uma conta de demonstração e abra **Produtos**.
+2. Adicione duas unidades do Mouse. Em **Carrinho**, clique em **Finalizar compra**.
+3. Confira o nome, o e-mail, a quantidade 2, o preço unitário de R$ 80,00 e o total de R$ 160,00.
+4. Clique em **Confirmar pedido**. Guarde o número exibido e abra **Carrinho** para confirmar que ele ficou vazio.
+5. Verifique o pedido e os itens no PostgreSQL conforme o [roteiro de testes](TESTES_ATIVIDADE.md).

@@ -1,0 +1,11 @@
+<header class="topo">
+    <div class="container topo-conteudo">
+        <div><h1>Loja Web</h1><span>Programação para Web I</span></div>
+        <nav class="menu">
+            <a href="<c:url value='/'/>">Início</a>
+            <a href="<c:url value='/produtos'/>">Produtos</a>
+            <a href="<c:url value='/carrinho'/>">Carrinho</a>
+        </nav>
+        <%@ include file="account.jspf" %>
+    </div>
+</header>

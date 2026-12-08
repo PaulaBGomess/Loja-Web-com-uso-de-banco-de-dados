@@ -1,0 +1,29 @@
+services:
+  app:
+    image: maven:3.9.11-eclipse-temurin-21
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/loja
+    environment:
+      LOJA_JDBC_URL: jdbc:postgresql://postgres:5432/loja
+      LOJA_DB_USUARIO: loja
+      LOJA_DB_SENHA: loja_demo
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: loja
+      POSTGRES_USER: loja
+      POSTGRES_PASSWORD: loja_demo
+    volumes:
+      - dados-loja:/var/lib/postgresql/data
+      - ../src/main/resources/banco.sql:/docker-entrypoint-initdb.d/01-loja.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U loja -d loja"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  dados-loja:

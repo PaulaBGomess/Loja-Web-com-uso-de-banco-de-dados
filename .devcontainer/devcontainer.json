@@ -1,6 +1,9 @@
 {
-  "name": "Loja Web com Banco de Dados",
-  "image": "maven:3.9.11-eclipse-temurin-21",
+  "name": "Loja Web com PostgreSQL",
+  "dockerComposeFile": "compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/loja",
+  "shutdownAction": "stopCompose",
   "forwardPorts": [8080],
   "portsAttributes": {
     "8080": {

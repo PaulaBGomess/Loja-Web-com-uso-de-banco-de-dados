@@ -1,44 +1,46 @@
 package br.edu.ifto.web.servlet;
 
-import br.edu.ifto.web.dao.CarrinhoRepository;
-import br.edu.ifto.web.model.Usuario;
-import javax.servlet.annotation.WebListener;
-import javax.servlet.http.HttpSession;
-import javax.servlet.http.HttpSessionEvent;
-import javax.servlet.http.HttpSessionListener;
-import java.sql.SQLException;
-import java.util.UUID;
+import br.edu.ifto.web.model.ItemCarrinho;
+import br.edu.ifto.web.model.Produto;
+import javax.servlet.http.HttpServletRequest;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
-@WebListener
-public class CarrinhoSessao implements HttpSessionListener {
-    private static final String ATRIBUTO = "chaveCarrinhoVisitante";
+final class CarrinhoSessao implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private final Map<Integer, ItemCarrinho> itens = new LinkedHashMap<>();
 
-    static String chave(HttpSession sessao, boolean criar) {
-        if (sessao == null) {
-            return null;
-        }
-        synchronized (sessao) {
-            Usuario usuario = (Usuario) sessao.getAttribute("usuarioLogado");
-            if (usuario != null) {
-                return "conta:" + usuario.getEmail();
-            }
-            String visitante = (String) sessao.getAttribute(ATRIBUTO);
-            if (visitante == null && criar) {
-                visitante = "visitante:" + UUID.randomUUID();
-                sessao.setAttribute(ATRIBUTO, visitante);
-            }
-            return visitante;
-        }
+    static CarrinhoSessao obter(HttpServletRequest request) {
+        return (CarrinhoSessao) request.getSession(false).getAttribute("carrinho");
     }
 
-    @Override
-    public void sessionDestroyed(HttpSessionEvent evento) {
-        HttpSession sessao = evento.getSession();
-        String visitante = (String) sessao.getAttribute(ATRIBUTO);
-        try {
-            new CarrinhoRepository().limpar(visitante);
-        } catch (SQLException e) {
-            sessao.getServletContext().log("Falha ao limpar o carrinho do visitante.", e);
-        }
+    synchronized void adicionar(Produto produto) {
+        itens.compute(produto.getId(), (id, item) ->
+                new ItemCarrinho(produto, item == null ? 1 : Math.incrementExact(item.getQuantidade())));
+    }
+
+    synchronized void remover(int id) {
+        itens.remove(id);
+    }
+
+    synchronized void limpar() {
+        itens.clear();
+    }
+
+    synchronized List<ItemCarrinho> listar() {
+        return List.copyOf(itens.values());
+    }
+
+    static BigDecimal total(List<ItemCarrinho> itens) {
+        return itens.stream().map(ItemCarrinho::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    static void prepararPagina(HttpServletRequest request, List<ItemCarrinho> itens) {
+        request.setAttribute("itensCarrinho", itens);
+        request.setAttribute("quantidadeTotal", itens.stream().mapToInt(ItemCarrinho::getQuantidade).sum());
+        request.setAttribute("valorTotal", total(itens));
     }
 }

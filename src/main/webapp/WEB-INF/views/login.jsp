@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" session="false" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -41,6 +41,9 @@
             </div>
             <button class="btn btn-primario btn-bloco" type="submit">Entrar</button>
         </form>
+        <c:if test="${param.origem eq 'recurso-protegido'}">
+            <div class="aviso">Entre na sua conta para acessar esta página.</div>
+        </c:if>
         <div class="login-ajuda"><p>Entre com sua conta para acessar os recursos da Loja Web.</p></div>
     </section>
 </main>

@@ -17,6 +17,6 @@ if [[ ! -x "$tomcat_dir/bin/catalina.sh" ]]; then
     rm "$arquivo"
 fi
 
+sed -i 's/<Context>/<Context useRelativeRedirects="true">/' "$tomcat_dir/conf/context.xml"
 cp target/loja-web-banco.war "$tomcat_dir/webapps/"
-export CATALINA_OPTS="${CATALINA_OPTS:-} -Dloja.dados=.dados"
 exec "$tomcat_dir/bin/catalina.sh" run

@@ -1,6 +1,7 @@
 package br.edu.ifto.web.servlet;
 
-import br.edu.ifto.web.dao.CarrinhoRepository;
+import br.edu.ifto.web.dao.ProdutoDAO;
+import br.edu.ifto.web.model.Produto;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -11,7 +12,7 @@ import java.sql.SQLException;
 
 @WebServlet("/carrinho/itens")
 public class CarrinhoItemServlet extends HttpServlet {
-    private final CarrinhoRepository repository = new CarrinhoRepository();
+    private final ProdutoDAO produtos = new ProdutoDAO();
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -22,10 +23,12 @@ public class CarrinhoItemServlet extends HttpServlet {
             return;
         }
         try {
-            if (!repository.adicionar(CarrinhoSessao.chave(request.getSession(), true), id)) {
+            Produto produto = produtos.buscarAtivo(id);
+            if (produto == null) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "Produto não encontrado.");
                 return;
             }
+            CarrinhoSessao.obter(request).adicionar(produto);
         } catch (SQLException e) {
             throw new ServletException("Falha ao adicionar produto ao carrinho.", e);
         }
@@ -40,11 +43,7 @@ public class CarrinhoItemServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Id do produto inválido.");
             return;
         }
-        try {
-            repository.remover(CarrinhoSessao.chave(request.getSession(false), false), id);
-        } catch (SQLException e) {
-            throw new ServletException("Falha ao remover produto do carrinho.", e);
-        }
+        CarrinhoSessao.obter(request).remover(id);
         response.setStatus(HttpServletResponse.SC_NO_CONTENT);
     }
 

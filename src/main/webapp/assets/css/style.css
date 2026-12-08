@@ -378,3 +378,6 @@ footer {
 .mensagem.erro { padding: 12px; border-radius: 6px; background: #ffebee; color: #b71c1c; }
 .login-ajuda { margin-top: 20px; text-align: center; font-size: 14px; }
 @media (max-width: 800px) { .conta-usuario { margin-left: 0; flex-wrap: wrap; } }
+
+.checkout-itens { margin: 1rem 0 0.5rem; }
+.resumo form + .btn { margin-top: 0.75rem; }

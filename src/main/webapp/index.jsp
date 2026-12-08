@@ -1,5 +1,5 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" session="false" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -57,6 +57,12 @@
     </section>
 </main>
 
-<footer><div class="container">Programação para Web I</div></footer>
+<footer>
+    <div class="container">
+        <div>Programação para Web I</div>
+        <div>Aplicação iniciada em: <c:out value="${applicationScope.inicioAplicacao}"/></div>
+        <div>Sessões ativas: <c:out value="${applicationScope.sessoesAtivas}"/></div>
+    </div>
+</footer>
 </body>
 </html>
